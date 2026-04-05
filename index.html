@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Index Candy Dark - Collection Brainrot</title>
+    <style>
+        :root {
+            /* Thème Candy Dark */
+            --candy-bg: #000000; 
+            --candy-core: #ff007f; /* Rose Néon */
+            --candy-glow: #ff00ff; /* Fuchsia */
+            --candy-text: #ffffff;
+            --candy-card: rgba(255, 0, 127, 0.05);
+            --success: #00ff88; /* Vert néon */
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--candy-bg);
+            background-image: 
+                radial-gradient(circle at 50% 0%, #3a001e 0%, transparent 50%),
+                linear-gradient(to bottom, #000000, #1a000d);
+            color: var(--candy-text);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            margin: 0;
+            padding: 40px 15px 60px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .header-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 10px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 10vw, 4rem);
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            background: linear-gradient(to bottom, #fff 20%, var(--candy-core) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(255, 0, 127, 0.8));
+            text-align: center;
+        }
+
+        .filter-container {
+            margin-bottom: 20px;
+            z-index: 101;
+        }
+
+        select {
+            background: #111;
+            color: white;
+            border: 2px solid var(--candy-core);
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-family: inherit;
+            cursor: pointer;
+            outline: none;
+            box-shadow: 0 0 10px rgba(255, 0, 127, 0.4);
+            transition: 0.3s;
+        }
+
+        .stats {
+            background: rgba(0, 0, 0, 0.9);
+            color: var(--candy-core);
+            border: 2px solid var(--candy-core);
+            padding: 12px 30px;
+            border-radius: 50px;
+            margin: 10px 0 30px 0;
+            font-weight: bold;
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.5);
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            font-family: monospace;
+            font-size: 1.1rem;
+            text-shadow: 0 0 5px var(--candy-core);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        .card {
+            background: var(--candy-card);
+            border: 1px solid rgba(255, 0, 127, 0.2);
+            padding: 18px 22px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border-left: 5px solid var(--candy-core);
+        }
+
+        .card:hover {
+            background: rgba(255, 0, 127, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 0, 127, 0.2);
+        }
+
+        .card.hidden { display: none; }
+
+        .card.checked {
+            border-left-color: var(--success);
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        .card.checked span {
+            color: var(--success);
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--candy-core);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .card.checked .checkbox {
+            background: var(--success);
+            border-color: var(--success);
+            box-shadow: 0 0 10px var(--success);
+        }
+
+        .card.checked .checkbox::after {
+            content: "✓";
+            color: #000;
+            font-weight: 900;
+        }
+
+        /* --- BOUTON RETOUR EN HAUT --- */
+        .back-to-top {
+            margin-top: 50px;
+            width: 100px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            filter: hue-rotate(280deg) drop-shadow(0 0 10px var(--candy-core));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .back-to-top:hover {
+            transform: scale(1.15);
+            filter: hue-rotate(280deg) drop-shadow(0 0 20px var(--candy-glow));
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="top" class="header-container">
+        <h1>INDEX CANDY</h1>
+    </div>
+
+    <div class="filter-container">
+        <select id="filterSelect">
+            <option value="all">TOUT VOIR (MIX)</option>
+            <option value="obtained">OBTENUS SEULEMENT</option>
+            <option value="missing">MANQUANTS SEULEMENT</option>
+        </select>
+    </div>
+
+    <div class="stats" id="counter">CHARGEMENT...</div>
+
+    <div class="grid" id="container"></div>
+
+    <a href="#top">
+        <img src="https://steal-a-brainrot.wiki/wp-content/uploads/2025/07/Lava-Mutation.png" alt="Retour en haut" class="back-to-top">
+    </a>
+
+    <script>
+        const items = [
+            // Common
+            "Noobini Pizzanini", "Lirila Lirila", "Tim Cheese", "Fluri Flura", "Talpa Di Fero", "Svenina Bombadira", "Pipi Kiwi",
+            // Rare
+            "Trippi Troppi", "Gangster Futera", "Bandito Bobritto", "Boneca Ambalabu", "Cacto-Hipopotamus", "Ta Ta Ta Ta Sahur", "Tric Trac Baraboom",
+            // Epic
+            "Cappuccino Assassino", "Brr brr Patapim", "Trulimero-Trulicina", "Bambini Crostini", "Bananitadelfinita", "Perochello Lemonchello", "Brri Brri Bicis Dicus Bombicus", "Avocadini Guffo",
+            // Legendary
+            "Burbaloni-Loliloli", "Schimpansini-Bananini", "Ballerina Cappuccina", "Chef Krabracadabra", "Lionel Cactuseli", "Glorbo Frutodrillo", "Blueberrinni Octopusini", "Strawberry Flamingelli", "Pandaccini Bananini",
+            // Mythics
+            "Frigo Camelo", "Orangutini Ananassini", "Rhino Toasterino", "Bombardiro Crocodilo", "Spioniro Golubiro", "Bombombini Gusini", "Zibra Zubra Zibralini", "Tigrilini Watermelini", "Cavallo Virtuoso",
+            // Brainrot Gods
+            "Cocofanto Elefanto", "Girafa Celestre", "Gattatino Nyanino", "Matteo", "Tralalero Tralala", "Tigraligre Frutonni", "Espresso Signora", "Unclito Samito", "Odin Din Din Dun", "Orcalero Orcala", "Trenostruzzo Turbo 3000", "Ballerino Lololo",
+            // Secrets
+            "La Vacca Saturno Saturnita", "Sammyni Spyderini", "Torrtuginni Dragonfrutini", "Los Tralalerlitos", "Los Tralaleritas", "Graipuss Medussi", "Pot Hotspot", "La Grande Combinasion", "Nuclearo", "Garama And Madungdung"
+        ].sort();
+
+        const container = document.getElementById('container');
+        const counter = document.getElementById('counter');
+        const filterSelect = document.getElementById('filterSelect');
+
+        function updateCounter() {
+            const checkedCount = document.querySelectorAll('.card.checked').length;
+            counter.innerText = `CANDIES COLLECTED: ${checkedCount} / ${items.length}`;
+        }
+
+        function applyFilter() {
+            const filterValue = filterSelect.value;
+            const allCards = document.querySelectorAll('.card');
+            allCards.forEach(card => {
+                const isObtained = card.classList.contains('checked');
+                if (filterValue === 'all') card.classList.remove('hidden');
+                else if (filterValue === 'obtained') isObtained ? card.classList.remove('hidden') : card.classList.add('hidden');
+                else if (filterValue === 'missing') !isObtained ? card.classList.remove('hidden') : card.classList.add('hidden');
+            });
+        }
+
+        items.forEach((name) => {
+            const saveKey = 'candy_dark_v1_' + name.replace(/\s/g, '_');
+            const isChecked = localStorage.getItem(saveKey) === 'true';
+            
+            const card = document.createElement('div');
+            card.className = `card ${isChecked ? 'checked' : ''}`;
+            card.innerHTML = `<span>${name}</span><div class="checkbox"></div>`;
+            
+            card.addEventListener('click', () => {
+                const nowChecked = !card.classList.contains('checked');
+                card.classList.toggle('checked');
+                localStorage.setItem(saveKey, nowChecked);
+                updateCounter();
+                applyFilter();
+            });
+            container.appendChild(card);
+        });
+
+        filterSelect.addEventListener('change', applyFilter);
+        updateCounter();
+    </script>
+</body>
+</html>
